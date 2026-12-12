@@ -92,7 +92,8 @@ class Kobo:
             parsedQueries = urllib.parse.parse_qs( parsed.query )
             userId = parsedQueries[ "userId" ][ 0 ]
             userKey = parsedQueries[ "userKey" ][ 0 ]
-            userEmail = parsedQueries[ "email" ][ 0 ]
+            # Kobo now returns a blank/missing email; UserKey/DeviceId still identify the user.
+            userEmail = parsedQueries.get( "email", [ "" ] )[ 0 ]
             return userEmail, userId, userKey
 
         return None
