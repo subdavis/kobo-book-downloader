@@ -116,7 +116,7 @@ def list(ctx, user, read, export_library):
                 book.Title + decorators(book),
                 book.Author,
                 book.RevisionId,
-                book.Owner.Email,
+                book.Owner.DisplayName,
             )
             for book in books
         ]
@@ -147,7 +147,7 @@ def wishlist(ctx, user):
                 book.Title + decorators(book),
                 book.Author,
                 book.RevisionId,
-                book.Owner.Email,
+                book.Owner.DisplayName,
                 book.Price,
             )
             for book in books

@@ -13,7 +13,7 @@
   <tbody>
     {% for user in users %}
     <tr class="p-2">
-      <td class="border px-4 p-1">{{ user.Email }}</td>
+      <td class="border px-4 p-1">{{ user.DisplayName }}</td>
       <td class="border px-4 p-1">{{ user.DeviceId }}</td>
       <td class="border px-4 p-1">
         <a href="/user/{{ user.UserKey }}/book" class="text-blue-700">books</a>

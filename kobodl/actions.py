@@ -198,7 +198,7 @@ def CheckActivation(user: User, check_url: str) -> bool:
     kobo = Kobo(user)
     try:
         email, user_id, user_key = kobo._Kobo__CheckActivation(check_url)
-        user.Email = email
+        user.Email = email or user.Email  # keep the typed email if Kobo returns none
         user.UserId = user_id
         kobo.AuthenticateDevice(user_key)
         kobo.LoadInitializationSettings()

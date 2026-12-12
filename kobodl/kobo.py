@@ -92,7 +92,8 @@ class Kobo:
             parsedQueries = urllib.parse.parse_qs( parsed.query )
             userId = parsedQueries[ "userId" ][ 0 ]
             userKey = parsedQueries[ "userKey" ][ 0 ]
-            userEmail = parsedQueries[ "email" ][ 0 ]
+            # Kobo now returns a blank/missing email; UserKey/DeviceId still identify the user.
+            userEmail = parsedQueries.get( "email", [ "" ] )[ 0 ]
             return userEmail, userId, userKey
 
         return None
@@ -453,7 +454,7 @@ class Kobo:
     # embed=ProductMetadata query parameter set).
     def GetMyBookList(self) -> list:
         if not self.user.AreAuthenticationSettingsSet():
-            raise NotAuthenticatedException(f'User {self.user.Email} is not authenticated')
+            raise NotAuthenticatedException(f'User {self.user.DisplayName} is not authenticated')
 
         fullBookList = []
         syncToken = ""
