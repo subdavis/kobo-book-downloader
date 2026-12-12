@@ -3,7 +3,6 @@ from tabulate import tabulate
 
 from kobodl import actions, cli
 from kobodl.globals import Globals
-from kobodl.kobo import Kobo
 from kobodl.settings import User
 
 
@@ -33,7 +32,7 @@ def list(ctx):
 @user.command(name='rm', help='remove user by Email, UserKey, or DeviceID')
 @click.argument('identifier', type=click.STRING)
 @click.pass_obj
-def list(ctx, identifier):
+def rm(ctx, identifier):
     removed = Globals.Settings.UserList.removeUser(identifier)
     if removed:
         Globals.Settings.Save()

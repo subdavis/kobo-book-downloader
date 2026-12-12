@@ -234,29 +234,24 @@ It **doesn't work with audiobooks** and is a little harder to set up. I will sti
 
 ## Development
 
-This project uses [Python Poetry](https://python-poetry.org/). I also personally like `pyenv` and the pyenv-virtualenv addon. I install these with homebrew (MacOS).
+This project uses [uv](https://docs.astral.sh/uv/) (`brew install uv`). It creates and manages the `.venv` for you; no activation needed.
 
 ```bash
-# Optional if you use pyenv
-pyenv install 3.11
-pyenv virtualenv 3.11 kobo-book-downloader
-echo "kobo-book-downloader" >> .python-version
-
 git clone https://github.com/subdavis/kobo-book-downloader
 cd kobo-book-downloader
-poetry install
+uv sync
 
 # Run command line app
-poetry run kobodl
+uv run kobodl
 
-# Run linting
-poetry run tox -e lint
+# Format and lint
+uv run ruff format && uv run ruff check --fix
 
 # Run standalone bundle generation
-poetry run tox -e buildcli
+uv run --with pyinstaller pyinstaller --onefile --collect-data kobodl kobodl/__main__.py
 
 # Run type checks
-poetry run tox -e type
+uv run ty check kobodl
 ```
 
 ## Notes

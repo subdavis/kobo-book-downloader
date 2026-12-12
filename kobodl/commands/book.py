@@ -53,7 +53,15 @@ def book():
 )
 @click.argument('product-id', nargs=-1, type=click.STRING)
 @click.pass_obj
-def get(ctx, user, output_dir: Path, get_all: bool, include_previews: bool, format_str: str, product_id: List[str]):
+def get(
+    ctx,
+    user,
+    output_dir: Path,
+    get_all: bool,
+    include_previews: bool,
+    format_str: str,
+    product_id: List[str],
+):
     if len(Globals.Settings.UserList.users) == 0:
         click.echo('error: no users found.  Did you `kobodl user add`?', err=True)
         exit(1)
@@ -83,7 +91,9 @@ def get(ctx, user, output_dir: Path, get_all: bool, include_previews: bool, form
 
     os.makedirs(output_dir, exist_ok=True)
     if get_all:
-        actions.GetBookOrBooks(usercls, output_dir, formatStr=format_str, includePreviews=include_previews)
+        actions.GetBookOrBooks(
+            usercls, output_dir, formatStr=format_str, includePreviews=include_previews
+        )
     else:
         for pid in product_id:
             actions.GetBookOrBooks(usercls, output_dir, formatStr=format_str, productId=pid)
@@ -135,7 +145,7 @@ def list(ctx, user, read, export_library):
 @click.pass_obj
 def wishlist(ctx, user):
     userlist = Globals.Settings.UserList.users
-    
+
     userlist = Globals.Settings.UserList.users
     if user:
         userlist = [Globals.Settings.UserList.getUser(user)]
@@ -154,5 +164,6 @@ def wishlist(ctx, user):
         ]
     )
     click.echo(tabulate(data, headers, tablefmt=ctx['fmt']))
+
 
 cli.add_command(book)
