@@ -15,13 +15,11 @@ jobs:
           python-version: '3.11'
           architecture: 'x64'
 
-      - run: pip install poetry twine
-      - run: poetry install
-      - run: poetry build
-      - run: twine upload dist/*
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - run: uv publish
         env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}
+          UV_PUBLISH_TOKEN: ${{ secrets.TWINE_PASSWORD }}
 
   pyinstaller:
     name: Build for multiple platforms

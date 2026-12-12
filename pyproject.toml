@@ -10,37 +10,38 @@ use_parentheses = true
 include_trailing_comma = true
 multi_line_output = 3
 
-[tool.poetry]
+[project]
 name = "kobodl"
 version = "0.14.2"
 description = "Kobo Book Downloader"
-authors = ["Brandon Davis <kobodl@subdavis.com>"]
-license = "Unlicense"
-include = [
-  "kobodl/templates",
-  "kobodl/commands",
-]
 readme = "README.md"
-repository = "https://github.com/subdavis/kobo-book-downloader.git"
+license = "Unlicense"
+authors = [{ name = "Brandon Davis", email = "kobodl@subdavis.com" }]
 keywords = ["Kobo", "eBook", "Audiobook", "Downloader", "DRM"]
+requires-python = ">=3.9"
+dependencies = [
+  "click<9",
+  "dataclasses<1.0.0",
+  "dataclasses-json<0.6.0",
+  "flask==3.1.3",
+  "pycryptodome<4",
+  "requests>=2.25,<3",
+  "tabulate<0.9.0",
+  "setuptools>=75.8,<79.0",
+]
 
-[tool.poetry.scripts]
+[project.urls]
+Repository = "https://github.com/subdavis/kobo-book-downloader.git"
+
+[project.scripts]
 kobodl = "kobodl:cli"
 
-[tool.poetry.dependencies]
-python = ">=3.9"
-click = "<9"
-dataclasses = "<1.0.0"
-dataclasses-json = "<0.6.0"
-flask = "3.1.3"
-pycryptodome = "<4"
-requests = "^2.25"
-tabulate = "<0.9.0"
-setuptools = ">=75.8,<79.0"
-
-[tool.poetry.group.dev.dependencies]
-tox = "^3.24.4"
+[dependency-groups]
+dev = ["tox>=3.24.4"]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["kobodl"]
