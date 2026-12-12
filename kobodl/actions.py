@@ -5,6 +5,7 @@ from typing import List, TextIO, Tuple, Union
 
 import click
 
+from kobodl.epub_metadata import enrich_metadata
 from kobodl.kobo import Book, BookType, Kobo
 from kobodl.settings import User
 
@@ -274,6 +275,18 @@ def GetBookOrBooks(
             click.echo(f'Downloading {currentProductId} to {outputFilePath}', err=True)
             os.makedirs(os.path.dirname(outputFilePath), exist_ok=True)
             kobo.Download(bookMetadata, book_type == BookType.AUDIOBOOK, outputFilePath)
+            if book_type == BookType.EBOOK:
+                try:
+                    results = enrich_metadata(outputFilePath, bookMetadata)
+                    changed = [key for key, status in results.items()
+                               if status in ('added', 'updated')]
+                    if changed:
+                        click.echo('Metadata updated: ' + ', '.join(changed), err=True)
+                    for key, status in results.items():
+                        if status == 'conflict':
+                            click.echo(f'Metadata conflict ({key}): {fileName}', err=True)
+                except Exception as metadata_error:
+                    click.echo(f'EPUB metadata warning: {metadata_error}', err=True)
         except Exception as e:
             if productId:
                 raise e
