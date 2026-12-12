@@ -20,7 +20,7 @@ def list(ctx):
     data = sorted(
         [
             (
-                user.Email,
+                user.DisplayName,
                 user.UserKey,
                 user.DeviceId,
             )
@@ -37,7 +37,7 @@ def list(ctx, identifier):
     removed = Globals.Settings.UserList.removeUser(identifier)
     if removed:
         Globals.Settings.Save()
-        click.echo(f'Removed {removed.Email}')
+        click.echo(f'Removed {removed.DisplayName}')
     else:
         click.echo(f'No user with email, key, or device id that matches "{identifier}"')
 

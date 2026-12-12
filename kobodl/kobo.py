@@ -454,7 +454,7 @@ class Kobo:
     # embed=ProductMetadata query parameter set).
     def GetMyBookList(self) -> list:
         if not self.user.AreAuthenticationSettingsSet():
-            raise NotAuthenticatedException(f'User {self.user.Email} is not authenticated')
+            raise NotAuthenticatedException(f'User {self.user.DisplayName} is not authenticated')
 
         fullBookList = []
         syncToken = ""
