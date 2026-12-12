@@ -111,7 +111,7 @@ If the PyPI upload fails, verify:
 If the PyInstaller build fails:
 - Check the GitHub Actions logs for the specific error
 - The build matrix runs on Python 3.11 for all platforms
-- Ensure tox configuration is up to date
+- Ensure the pyinstaller command in `.github/workflows/release.yml` is up to date
 
 ### Wrong Tag Format
 

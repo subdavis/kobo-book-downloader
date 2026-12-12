@@ -55,4 +55,4 @@ def serve(host, port, debug, output_dir):
 
 cli.add_command(serve)
 
-from kobodl.commands import book, user  # isort:skip noqa: F401 E402
+from kobodl.commands import book, user  # isort:skip  # noqa: F401

@@ -244,14 +244,14 @@ uv sync
 # Run command line app
 uv run kobodl
 
-# Run linting
-uv run tox -e lint
+# Format and lint
+uv run ruff format && uv run ruff check --fix
 
 # Run standalone bundle generation
-uv run tox -e buildcli
+uv run --with pyinstaller pyinstaller --onefile --collect-data kobodl kobodl/__main__.py
 
 # Run type checks
-uv run tox -e type
+uv run ty check kobodl
 ```
 
 ## Notes

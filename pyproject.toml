@@ -1,14 +1,12 @@
-[tool.black]
+[tool.ruff]
 line-length = 100
-skip-string-normalization = true
-target-version = ['py39']
-exclude = '\.eggs|\.git|\.mypy_cache|\.tox|\.env|\.venv|env|venv|_build|buck-out|build|dist'
+target-version = "py39"
 
-[tool.isort]
-line_length = 100
-use_parentheses = true
-include_trailing_comma = true
-multi_line_output = 3
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ruff.lint]
+select = ["F", "I"]
 
 [project]
 name = "kobodl"
@@ -37,7 +35,7 @@ Repository = "https://github.com/subdavis/kobo-book-downloader.git"
 kobodl = "kobodl:cli"
 
 [dependency-groups]
-dev = ["tox>=3.24.4"]
+dev = ["ruff", "ty"]
 
 [build-system]
 requires = ["hatchling"]
