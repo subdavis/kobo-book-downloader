@@ -97,6 +97,13 @@ def __IsBookRead(newEntitlement: dict) -> bool:
     return status == 'Finished'
 
 
+def __GetDateAdded(newEntitlement: dict) -> str:
+    entitlement = (
+        newEntitlement.get('BookEntitlement') or newEntitlement.get('AudiobookEntitlement') or {}
+    )
+    return entitlement.get('Created') or ''
+
+
 def __GetBookList(kobo: Kobo, listAll: bool, exportFile: Union[TextIO, None]) -> list:
     bookList = kobo.GetMyBookList()
     rows = []
@@ -135,6 +142,7 @@ def __GetBookList(kobo: Kobo, listAll: bool, exportFile: Union[TextIO, None]) ->
                 __GetBookAuthor(bookMetadata),
                 __IsBookArchived(newEntitlement),
                 book_type == BookType.AUDIOBOOK,
+                __GetDateAdded(newEntitlement),
             ]
             rows.append(book)
 
@@ -156,6 +164,7 @@ def ListBooks(users: List[User], listAll: bool, exportFile: Union[TextIO, None])
                 Archived=columns[3],
                 Audiobook=columns[4],
                 Owner=user,
+                DateAdded=columns[5],
             )
 
 

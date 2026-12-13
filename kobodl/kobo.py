@@ -33,6 +33,7 @@ class Book:
     Audiobook: bool
     Owner: User
     Price: Optional[str] = None
+    DateAdded: Optional[str] = None
 
 
 class BookType(Enum):
