@@ -53,7 +53,10 @@ def check_activation():
     if not check_url or not email:
         return jsonify({'error': 'Missing required parameters'}), 400
 
-    user = _pending_users.get(check_url) or User(Email=email)
+    user = _pending_users.get(check_url)
+    if not user:
+        # A fresh User would get a new DeviceId and reintroduce #172.
+        return jsonify({'error': 'Login session expired, please start again'}), 400
     try:
         if actions.CheckActivation(user, check_url):
             Globals.Settings.UserList.users.append(user)
