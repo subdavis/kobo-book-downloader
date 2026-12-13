@@ -13,6 +13,7 @@ from enum import Enum
 from shutil import copyfile
 from typing import Dict, Optional, Tuple, Union
 
+import click
 import requests
 from dataclasses_json import dataclass_json
 
@@ -345,20 +346,22 @@ class Kobo:
             os.mkdir(outputPath)
         data = response.json()
 
-        for item in data['Spine']:
-            fileNum = int(item['Id']) + 1
-            fileUrl = item['Url']
-            fileHeaders = {}
-            # Spine entries are storedownloads.kobo.com URLs that redirect to
-            # requester-pays S3; send the header unconditionally so it survives.
-            fileHeaders["x-amz-request-payer"] = "requester"
-            if 'kobo.com' in fileUrl and 'amazonaws.com' not in fileUrl:
-                fileHeaders.update(self.__GetHeaderWithAccessToken())
-            response = self.Session.get(fileUrl, headers=fileHeaders, stream=True)
-            filePath = os.path.join(outputPath, str(fileNum) + '.' + item['FileExtension'])
-            with open(filePath, "wb") as f:
-                for chunk in response.iter_content(chunk_size=1024 * 256):
-                    f.write(chunk)
+        width = len(str(len(data['Spine'])))  # zero-pad so files sort correctly
+        with click.progressbar(data['Spine'], label='Downloading parts', file=sys.stderr) as spine:
+            for item in spine:
+                fileNum = str(int(item['Id']) + 1).zfill(width)
+                fileUrl = item['Url']
+                fileHeaders = {}
+                # Spine entries are storedownloads.kobo.com URLs that redirect to
+                # requester-pays S3; send the header unconditionally so it survives.
+                fileHeaders["x-amz-request-payer"] = "requester"
+                if 'kobo.com' in fileUrl and 'amazonaws.com' not in fileUrl:
+                    fileHeaders.update(self.__GetHeaderWithAccessToken())
+                response = self.Session.get(fileUrl, headers=fileHeaders, stream=True)
+                filePath = os.path.join(outputPath, fileNum + '.' + item['FileExtension'])
+                with open(filePath, "wb") as f:
+                    for chunk in response.iter_content(chunk_size=1024 * 256):
+                        f.write(chunk)
 
     @staticmethod
     def __GenerateRandomHexDigitString(length: int) -> str:
