@@ -126,13 +126,19 @@ def list(ctx, user, read, sort_by, export_library):
     if user:
         userlist = [Globals.Settings.UserList.getUser(user)]
     books = actions.ListBooks(userlist, read, export_library)
-    headers = ['Title', 'Author', 'RevisionId', 'Owner']
+    headers = ['Title', 'Author', 'RevisionId', 'Owner', 'Added']
     if sort_by == 'date':
         books = sorted(books, key=lambda b: b.DateAdded or '', reverse=True)
     else:
         books = sorted(books, key=lambda b: b.Title.lower())
     data = [
-        (book.Title + decorators(book), book.Author, book.RevisionId, book.Owner.DisplayName)
+        (
+            book.Title + decorators(book),
+            book.Author,
+            book.RevisionId,
+            book.Owner.DisplayName,
+            (book.DateAdded or '')[:10],
+        )
         for book in books
     ]
     click.echo(tabulate(data, headers, tablefmt=ctx['fmt']))
