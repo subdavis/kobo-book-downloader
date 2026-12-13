@@ -90,7 +90,11 @@ async function pollActivation(checkUrl, email) {
         window.location.reload();
         return;
       }
-      
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
       // Wait 5 seconds before next poll
       await new Promise(resolve => setTimeout(resolve, 5000));
       
