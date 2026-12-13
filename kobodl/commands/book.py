@@ -109,28 +109,38 @@ def get(
 )
 @click.option('--read', is_flag=True, help='include books marked as read')
 @click.option(
+    '--sort',
+    'sort_by',
+    type=click.Choice(['title', 'date']),
+    default='title',
+    help='sort order: title or date added (newest first). default: title',
+)
+@click.option(
     '--export-library',
     type=click.File(mode='w'),
     help='filepath to write raw JSON library data to.',
 )
 @click.pass_obj
-def list(ctx, user, read, export_library):
+def list(ctx, user, read, sort_by, export_library):
     userlist = Globals.Settings.UserList.users
     if user:
         userlist = [Globals.Settings.UserList.getUser(user)]
     books = actions.ListBooks(userlist, read, export_library)
-    headers = ['Title', 'Author', 'RevisionId', 'Owner']
-    data = sorted(
-        [
-            (
-                book.Title + decorators(book),
-                book.Author,
-                book.RevisionId,
-                book.Owner.DisplayName,
-            )
-            for book in books
-        ]
-    )
+    headers = ['Title', 'Author', 'RevisionId', 'Owner', 'Added']
+    if sort_by == 'date':
+        books = sorted(books, key=lambda b: b.DateAdded or '', reverse=True)
+    else:
+        books = sorted(books, key=lambda b: b.Title.lower())
+    data = [
+        (
+            book.Title + decorators(book),
+            book.Author,
+            book.RevisionId,
+            book.Owner.DisplayName,
+            (book.DateAdded or '')[:10],
+        )
+        for book in books
+    ]
     click.echo(tabulate(data, headers, tablefmt=ctx['fmt']))
 
 
