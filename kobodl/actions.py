@@ -72,24 +72,37 @@ def __TagAudiobook(dirPath: str, bookMetadata: dict, cover: Optional[bytes]) -> 
     author = __GetBookAuthor(bookMetadata)
     files = sorted(f for f in os.listdir(dirPath) if f.lower().endswith('.mp3'))
     for i, name in enumerate(files, 1):
-        path = os.path.join(dirPath, name)
         try:
-            tags = ID3(path)
-        except ID3NoHeaderError:
-            tags = ID3()
-        title = str(tags['TIT2']) if 'TIT2' in tags else ''
-        tags.setall('TALB', [TALB(encoding=3, text=bookMetadata['Title'])])
-        tags.setall('TPE1', [TPE1(encoding=3, text=author)])
-        tags.setall('TRCK', [TRCK(encoding=3, text=f'{i}/{len(files)}')])
-        if cover:
-            tags.setall(
-                'APIC', [APIC(encoding=3, mime='image/jpeg', type=3, desc='Cover', data=cover)]
-            )
-        tags.save(path)
+            __TagAudiobookFile(dirPath, name, i, len(files), bookMetadata, author, cover)
+        except Exception as e:  # tagging is best-effort; never fail the download over it
+            click.echo(f'Warning: could not tag {name}: {e}', err=True)
 
-        title = __SanitizeString(title)
-        if title and not __JUNK_TITLE.search(title):
-            os.rename(path, os.path.join(dirPath, f'{os.path.splitext(name)[0]} - {title}.mp3'))
+
+def __TagAudiobookFile(
+    dirPath: str,
+    name: str,
+    i: int,
+    total: int,
+    bookMetadata: dict,
+    author: str,
+    cover: Optional[bytes],
+) -> None:
+    path = os.path.join(dirPath, name)
+    try:
+        tags = ID3(path)
+    except ID3NoHeaderError:
+        tags = ID3()
+    title = str(tags['TIT2']) if 'TIT2' in tags else ''
+    tags.setall('TALB', [TALB(encoding=3, text=bookMetadata['Title'])])
+    tags.setall('TPE1', [TPE1(encoding=3, text=author)])
+    tags.setall('TRCK', [TRCK(encoding=3, text=f'{i}/{total}')])
+    if cover:
+        tags.setall('APIC', [APIC(encoding=3, mime='image/jpeg', type=3, desc='Cover', data=cover)])
+    tags.save(path)
+
+    title = __SanitizeString(title)
+    if title and not __JUNK_TITLE.search(title):
+        os.rename(path, os.path.join(dirPath, f'{os.path.splitext(name)[0]} - {title}.mp3'))
 
 
 def __GetBookMetadata(entitlement: dict) -> Tuple[dict, BookType]:
@@ -318,8 +331,11 @@ def GetBookOrBooks(
             if book_type == BookType.AUDIOBOOK:
                 cover = kobo.DownloadCover(bookMetadata)
                 if cover:
-                    with open(os.path.join(outputFilePath, 'cover.jpg'), 'wb') as f:
-                        f.write(cover)
+                    try:
+                        with open(os.path.join(outputFilePath, 'cover.jpg'), 'wb') as f:
+                            f.write(cover)
+                    except OSError as e:
+                        click.echo(f'Warning: could not save cover: {e}', err=True)
                 __TagAudiobook(outputFilePath, bookMetadata, cover)
         except Exception as e:
             if productId:
