@@ -111,9 +111,9 @@ def get(
 @click.option(
     '--sort',
     'sort_by',
-    type=click.Choice(['date', 'title']),
-    default='date',
-    help='sort order: date added (newest first) or title. default: date',
+    type=click.Choice(['title', 'date']),
+    default='title',
+    help='sort order: title or date added (newest first). default: title',
 )
 @click.option(
     '--export-library',
