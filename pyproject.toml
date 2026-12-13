@@ -10,7 +10,7 @@ select = ["F", "I"]
 
 [project]
 name = "kobodl"
-version = "0.14.2"
+version = "0.15.0"
 description = "Kobo Book Downloader"
 readme = "README.md"
 license = "Unlicense"
