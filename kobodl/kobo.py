@@ -345,8 +345,9 @@ class Kobo:
             os.mkdir(outputPath)
         data = response.json()
 
+        width = len(str(len(data['Spine'])))  # zero-pad so files sort correctly
         for item in data['Spine']:
-            fileNum = int(item['Id']) + 1
+            fileNum = str(int(item['Id']) + 1).zfill(width)
             fileUrl = item['Url']
             fileHeaders = {}
             # Spine entries are storedownloads.kobo.com URLs that redirect to
@@ -355,7 +356,7 @@ class Kobo:
             if 'kobo.com' in fileUrl and 'amazonaws.com' not in fileUrl:
                 fileHeaders.update(self.__GetHeaderWithAccessToken())
             response = self.Session.get(fileUrl, headers=fileHeaders, stream=True)
-            filePath = os.path.join(outputPath, str(fileNum) + '.' + item['FileExtension'])
+            filePath = os.path.join(outputPath, fileNum + '.' + item['FileExtension'])
             with open(filePath, "wb") as f:
                 for chunk in response.iter_content(chunk_size=1024 * 256):
                     f.write(chunk)
