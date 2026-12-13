@@ -189,6 +189,7 @@ def Login(user: User) -> None:
 def InitiateLogin(user: User) -> Tuple[str, str]:
     """Start the login process and return activation details"""
     kobo = Kobo(user)
+    kobo.AuthenticateDevice()  # sets DeviceId first, as the CLI does; DRM keys derive from it
     return kobo._Kobo__ActivateOnWeb()
 
 
