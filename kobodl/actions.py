@@ -2,10 +2,10 @@ import json
 import os
 import platform
 import re
-from typing import List, Optional, TextIO, Tuple, Union
+from typing import Dict, List, Optional, TextIO, Tuple, Union
 
 import click
-from mutagen.id3 import APIC, ID3, TALB, TPE1, TRCK, ID3NoHeaderError
+from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TRCK, ID3NoHeaderError
 
 from kobodl.kobo import Book, BookType, Kobo
 from kobodl.settings import User
@@ -63,17 +63,19 @@ def __MakeFileNameForBook(bookMetadata: dict, formatStr: str) -> str:
     )
 
 
-# Kobo's embedded chapter titles are sometimes just "<book id> - C001"; don't put those in filenames.
-__JUNK_TITLE = re.compile(r'\bC\d+$')
+# Placeholder titles seen in the wild: "Track 3" and "<book id> - C003".
+__GENERIC_TITLE = re.compile(r'^Track \d+$|\bC\d+$')
 
 
-def __TagAudiobook(dirPath: str, bookMetadata: dict, cover: Optional[bytes]) -> None:
-    """write book-level ID3 tags + cover, and add embedded chapter titles to filenames"""
+def __TagAudiobook(
+    dirPath: str, bookMetadata: dict, cover: Optional[bytes], titles: Dict[int, str]
+) -> None:
+    """write book-level ID3 tags + cover, and add chapter titles to tags and filenames"""
     author = __GetBookAuthor(bookMetadata)
     files = sorted(f for f in os.listdir(dirPath) if f.lower().endswith('.mp3'))
     for i, name in enumerate(files, 1):
         try:
-            __TagAudiobookFile(dirPath, name, i, len(files), bookMetadata, author, cover)
+            __TagAudiobookFile(dirPath, name, i, len(files), bookMetadata, author, cover, titles)
         except Exception as e:  # tagging is best-effort; never fail the download over it
             click.echo(f'Warning: could not tag {name}: {e}', err=True)
 
@@ -86,13 +88,26 @@ def __TagAudiobookFile(
     bookMetadata: dict,
     author: str,
     cover: Optional[bytes],
+    titles: Dict[int, str],
 ) -> None:
     path = os.path.join(dirPath, name)
     try:
         tags = ID3(path)
     except ID3NoHeaderError:
         tags = ID3()
-    title = str(tags['TIT2']) if 'TIT2' in tags else ''
+    # filenames are `<spine Id + 1, zero-padded>.mp3`
+    # title sources, best first: Kobo's Navigation list, then a title embedded in the MP3
+    embedded = str(tags['TIT2']) if 'TIT2' in tags else ''
+    title = next(
+        (
+            t
+            for t in (titles.get(int(os.path.splitext(name)[0]) - 1, ''), embedded)
+            if t and not __GENERIC_TITLE.search(t)
+        ),
+        '',
+    )
+    if title:
+        tags.setall('TIT2', [TIT2(encoding=3, text=title)])
     tags.setall('TALB', [TALB(encoding=3, text=bookMetadata['Title'])])
     tags.setall('TPE1', [TPE1(encoding=3, text=author)])
     tags.setall('TRCK', [TRCK(encoding=3, text=f'{i}/{total}')])
@@ -101,7 +116,7 @@ def __TagAudiobookFile(
     tags.save(path)
 
     title = __SanitizeString(title)
-    if title and not __JUNK_TITLE.search(title):
+    if title:
         os.rename(path, os.path.join(dirPath, f'{os.path.splitext(name)[0]} - {title}.mp3'))
 
 
@@ -327,7 +342,7 @@ def GetBookOrBooks(
         try:
             click.echo(f'Downloading {currentProductId} to {outputFilePath}', err=True)
             os.makedirs(os.path.dirname(outputFilePath), exist_ok=True)
-            kobo.Download(bookMetadata, book_type == BookType.AUDIOBOOK, outputFilePath)
+            titles = kobo.Download(bookMetadata, book_type == BookType.AUDIOBOOK, outputFilePath)
             if book_type == BookType.AUDIOBOOK:
                 cover = kobo.DownloadCover(bookMetadata)
                 if cover:
@@ -336,7 +351,7 @@ def GetBookOrBooks(
                             f.write(cover)
                     except OSError as e:
                         click.echo(f'Warning: could not save cover: {e}', err=True)
-                __TagAudiobook(outputFilePath, bookMetadata, cover)
+                __TagAudiobook(outputFilePath, bookMetadata, cover, titles or {})
         except Exception as e:
             if productId:
                 raise e

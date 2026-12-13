@@ -333,7 +333,8 @@ class Kobo:
             for chunk in response.iter_content(chunk_size=1024 * 256):
                 f.write(chunk)
 
-    def __DownloadAudiobook(self, url, outputPath: str) -> None:
+    def __DownloadAudiobook(self, url, outputPath: str) -> Dict[int, str]:
+        """returns {spine Id: chapter title} from the Navigation list"""
         headers = {}
         # See __DownloadToFile: send x-amz-request-payer unconditionally so it
         # survives the storedownloads.kobo.com -> S3 redirect.
@@ -363,6 +364,12 @@ class Kobo:
                 with open(filePath, "wb") as f:
                     for chunk in response.iter_content(chunk_size=1024 * 256):
                         f.write(chunk)
+
+        titles: Dict[int, str] = {}
+        for nav in data.get('Navigation', []):
+            # ponytail: one title per part; nav entries with Offset > 0 (several chapters in one part) are ignored
+            titles.setdefault(int(nav['PartId']), nav['Title'])
+        return titles
 
     def DownloadCover(self, bookMetadata: dict) -> Optional[bytes]:
         """best-effort cover image fetch; returns None on any failure"""
@@ -436,14 +443,18 @@ class Kobo:
 
     # Downloading archived books is not possible, the "content_access_book" API endpoint returns with empty ContentKeys
     # and ContentUrls for them.
-    def Download(self, bookMetadata: dict, isAudiobook: bool, outputPath: str) -> None:
+    def Download(
+        self, bookMetadata: dict, isAudiobook: bool, outputPath: str
+    ) -> Optional[Dict[int, str]]:
+        """returns chapter titles by spine Id for audiobooks, otherwise None"""
         downloadUrl, hasDrm = self.__GetDownloadInfo(bookMetadata, isAudiobook)
         revisionId = Kobo.GetProductId(bookMetadata)
         temporaryOutputPath = outputPath + ".downloading"
+        titles = None
 
         try:
             if isAudiobook:
-                self.__DownloadAudiobook(downloadUrl, outputPath)
+                titles = self.__DownloadAudiobook(downloadUrl, outputPath)
             else:
                 self.__DownloadToFile(downloadUrl, temporaryOutputPath)
 
@@ -463,6 +474,7 @@ class Kobo:
             else:
                 if not isAudiobook:
                     os.rename(temporaryOutputPath, outputPath)
+            return titles
         except:
             if os.path.isfile(temporaryOutputPath):
                 os.remove(temporaryOutputPath)
