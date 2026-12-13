@@ -364,6 +364,22 @@ class Kobo:
                     for chunk in response.iter_content(chunk_size=1024 * 256):
                         f.write(chunk)
 
+    def DownloadCover(self, bookMetadata: dict) -> Optional[bytes]:
+        """best-effort cover image fetch; returns None on any failure"""
+        imageId = bookMetadata.get('CoverImageId') or bookMetadata.get('ImageId')
+        template = self.InitializationSettings.get('image_url_template')
+        if not imageId or not template:
+            return None
+        url = template.format(
+            ImageId=imageId, Width=1200, Height=1200, Quality=85, IsGreyscale="false"
+        )
+        try:
+            response = self.Session.get(url)
+            response.raise_for_status()
+            return response.content
+        except requests.RequestException:
+            return None
+
     @staticmethod
     def __GenerateRandomHexDigitString(length: int) -> str:
         id = "".join(secrets.choice(string.hexdigits) for _ in range(length))

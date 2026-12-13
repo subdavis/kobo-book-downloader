@@ -1,9 +1,11 @@
 import json
 import os
 import platform
-from typing import List, TextIO, Tuple, Union
+import re
+from typing import List, Optional, TextIO, Tuple, Union
 
 import click
+from mutagen.id3 import APIC, ID3, TALB, TPE1, TRCK, ID3NoHeaderError
 
 from kobodl.kobo import Book, BookType, Kobo
 from kobodl.settings import User
@@ -59,6 +61,35 @@ def __MakeFileNameForBook(bookMetadata: dict, formatStr: str) -> str:
             'ShortRevisionId': bookMetadata['RevisionId'][:8],
         }
     )
+
+
+# Kobo's embedded chapter titles are sometimes just "<book id> - C001"; don't put those in filenames.
+__JUNK_TITLE = re.compile(r'\bC\d+$')
+
+
+def __TagAudiobook(dirPath: str, bookMetadata: dict, cover: Optional[bytes]) -> None:
+    """write book-level ID3 tags + cover, and add embedded chapter titles to filenames"""
+    author = __GetBookAuthor(bookMetadata)
+    files = sorted(f for f in os.listdir(dirPath) if f.lower().endswith('.mp3'))
+    for i, name in enumerate(files, 1):
+        path = os.path.join(dirPath, name)
+        try:
+            tags = ID3(path)
+        except ID3NoHeaderError:
+            tags = ID3()
+        title = str(tags['TIT2']) if 'TIT2' in tags else ''
+        tags.setall('TALB', [TALB(encoding=3, text=bookMetadata['Title'])])
+        tags.setall('TPE1', [TPE1(encoding=3, text=author)])
+        tags.setall('TRCK', [TRCK(encoding=3, text=f'{i}/{len(files)}')])
+        if cover:
+            tags.setall(
+                'APIC', [APIC(encoding=3, mime='image/jpeg', type=3, desc='Cover', data=cover)]
+            )
+        tags.save(path)
+
+        title = __SanitizeString(title)
+        if title and not __JUNK_TITLE.search(title):
+            os.rename(path, os.path.join(dirPath, f'{os.path.splitext(name)[0]} - {title}.mp3'))
 
 
 def __GetBookMetadata(entitlement: dict) -> Tuple[dict, BookType]:
@@ -284,6 +315,12 @@ def GetBookOrBooks(
             click.echo(f'Downloading {currentProductId} to {outputFilePath}', err=True)
             os.makedirs(os.path.dirname(outputFilePath), exist_ok=True)
             kobo.Download(bookMetadata, book_type == BookType.AUDIOBOOK, outputFilePath)
+            if book_type == BookType.AUDIOBOOK:
+                cover = kobo.DownloadCover(bookMetadata)
+                if cover:
+                    with open(os.path.join(outputFilePath, 'cover.jpg'), 'wb') as f:
+                        f.write(cover)
+                __TagAudiobook(outputFilePath, bookMetadata, cover)
         except Exception as e:
             if productId:
                 raise e
