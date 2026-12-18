@@ -30,7 +30,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: "ghcr.io/${{ github.repository_owner }}/kobodl"
+          images: "ghcr.io/subdavis/kobodl"
           tags: |
             type=raw,value=latest
             type=semver,pattern={{version}}

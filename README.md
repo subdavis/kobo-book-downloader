@@ -1,7 +1,7 @@
 ![kobodl logo](docs/kobodl.png)
 
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/subdavis/kobo-book-downloader/build.yml?branch=main&style=for-the-badge)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/subdavis/kobo-book-downloader?style=for-the-badge)
+![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/brandonadavis/kobo-book-downloader/build.yml?branch=main&style=for-the-badge)
+![GitHub release (latest by date)](https://img.shields.io/github/v/release/brandonadavis/kobo-book-downloader?style=for-the-badge)
 ![PyPI - Downloads](https://img.shields.io/pypi/dm/kobodl?style=for-the-badge)
 ![PyPI - License](https://img.shields.io/pypi/l/kobodl?style=for-the-badge)
 ![PyPI](https://img.shields.io/pypi/v/kobodl?style=for-the-badge)
@@ -25,9 +25,9 @@ It adds several new features.
   * Use `kobodl book get`. There will not be a download button in the webpage for audiobooks because they consist of many large files.
 * **multi-user support**; fetch books for multiple accounts.
 * **web interface**; adds new browser gui (with flask)
-* [docker image](https://github.com/subdavis/kobodl/pkgs/container/kobodl)
+* [docker image](https://github.com/orgs/subdavis/packages/container/package/kobodl)
 * [pypi package](https://pypi.org/project/kobodl/)
-* [pyinstaller bundles](https://github.com/subdavis/kobo-book-downloader/releases/latest)
+* [pyinstaller bundles](https://github.com/brandonadavis/kobo-book-downloader/releases/latest)
 
 ## Web UI
 
@@ -57,18 +57,18 @@ pip install kobodl
 
 ### Pre-built bundles
 
-No python installation necessary.  Simply download the appropriate executable from [the latest release assets](https://github.com/subdavis/kobo-book-downloader/releases/latest) and run it from the command line.  Pre-built bundles are CLI-only (no web server) so use a different install option if you want that feature.
+No python installation necessary.  Simply download the appropriate executable from [the latest release assets](https://github.com/brandonadavis/kobo-book-downloader/releases/latest) and run it from the command line.  Pre-built bundles are CLI-only (no web server) so use a different install option if you want that feature.
 
 ``` bash
 # Linux
-wget https://github.com/subdavis/kobo-book-downloader/releases/latest/download/kobodl-ubuntu
+wget https://github.com/brandonadavis/kobo-book-downloader/releases/latest/download/kobodl-ubuntu
 chmod +x kobodl-ubuntu
 ./kobodl-ubuntu
 ```
 
 ``` bash
 # MacOS (Catalina 10.15 or newer required.  For older versions, use the pip or docker install option)
-wget https://github.com/subdavis/kobo-book-downloader/releases/latest/download/kobodl-macos
+wget https://github.com/brandonadavis/kobo-book-downloader/releases/latest/download/kobodl-macos
 chmod +x kobodl-macos
 
 # Remove the quarentine attribute. I have not paid the $99 apple tax to properly sign this app
@@ -80,7 +80,7 @@ xattr -d com.apple.quarantine kobodl-macos
 
 ``` powershell
 # Windows Powershell example
-wget "https://github.com/subdavis/kobo-book-downloader/releases/latest/download/kobodl-windows.exe" -outfile "kobodl.exe"
+wget "https://github.com/brandonadavis/kobo-book-downloader/releases/latest/download/kobodl-windows.exe" -outfile "kobodl.exe"
 ./kobodl.exe
 ```
 
@@ -219,7 +219,7 @@ Try to download the book individually using `kobodl book get <revision-id>`, rep
 
 > Something else is going wrong!
 
-Try enabling debugging.  Run `kobodl --debug book get` (for example), which will dump a lot of data into a file called `debug.log`. Email me this file. Do not post it in public on an issue because it will contain information about your account.  My email address can be found on my [github profile page](https://github.com/subdavis).
+Try enabling debugging.  Run `kobodl --debug book get` (for example), which will dump a lot of data into a file called `debug.log`. Email me this file. Do not post it in public on an issue because it will contain information about your account.  My email address can be found on my [github profile page](https://github.com/brandonadavis).
 
 ## Alternatives to kobodl
 
@@ -237,7 +237,7 @@ It **doesn't work with audiobooks** and is a little harder to set up. I will sti
 This project uses [uv](https://docs.astral.sh/uv/) (`brew install uv`). It creates and manages the `.venv` for you; no activation needed.
 
 ```bash
-git clone https://github.com/subdavis/kobo-book-downloader
+git clone https://github.com/brandonadavis/kobo-book-downloader
 cd kobo-book-downloader
 uv sync
 
