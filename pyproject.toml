@@ -30,7 +30,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/subdavis/kobo-book-downloader.git"
+Repository = "https://github.com/brandonadavis/kobo-book-downloader.git"
 
 [project.scripts]
 kobodl = "kobodl:cli"

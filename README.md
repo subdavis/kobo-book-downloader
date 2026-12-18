@@ -25,7 +25,7 @@ It adds several new features.
   * Use `kobodl book get`. There will not be a download button in the webpage for audiobooks because they consist of many large files.
 * **multi-user support**; fetch books for multiple accounts.
 * **web interface**; adds new browser gui (with flask)
-* [docker image](https://github.com/orgs/subdavis/packages/container/package/kobodl)
+* [docker image](https://github.com/users/brandonadavis/packages/container/package/kobodl)
 * [pypi package](https://pypi.org/project/kobodl/)
 * [pyinstaller bundles](https://github.com/brandonadavis/kobo-book-downloader/releases/latest)
 
@@ -92,7 +92,7 @@ wget "https://github.com/brandonadavis/kobo-book-downloader/releases/latest/down
 # list users
 docker run --rm -it --user $(id -u):$(id -g) \
   -v ${HOME}/.config:/home/config \
-  ghcr.io/subdavis/kobodl \
+  ghcr.io/brandonadavis/kobodl \
   --config /home/config/kobodl.json user list
 
 # run http server
@@ -100,7 +100,7 @@ docker run --rm -it --user $(id -u):$(id -g) \
   -p 5000:5000 \
   -v ${HOME}/.config:/home/config \
   -v ${PWD}:/home/downloads \
-  ghcr.io/subdavis/kobodl \
+  ghcr.io/brandonadavis/kobodl \
   --config /home/config/kobodl.json \
   serve \
   --host 0.0.0.0 \

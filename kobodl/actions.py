@@ -129,7 +129,7 @@ def __GetBookMetadata(entitlement: dict) -> Tuple[dict, BookType]:
     if 'BookSubscriptionEntitlement' in keys:
         return entitlement['BookSubscriptionEntitlement'], BookType.SUBSCRIPTION
     print(f'WARNING: unsupported object detected with contents {entitlement}')
-    print('Please open an issue at https://github.com/subdavis/kobo-book-downloader/issues')
+    print('Please open an issue at https://github.com/brandonadavis/kobo-book-downloader/issues')
     return None, None
 
 
@@ -360,7 +360,7 @@ def GetBookOrBooks(
                 (
                     f'Skipping failed download for {currentProductId}: {str(e)}'
                     '\n  -- Try downloading it as a single book to get the complete exception details'
-                    ' and open an issue on the project GitHub page: https://github.com/subdavis/kobo-book-downloader/issues'
+                    ' and open an issue on the project GitHub page: https://github.com/brandonadavis/kobo-book-downloader/issues'
                 ),
                 err=True,
             )

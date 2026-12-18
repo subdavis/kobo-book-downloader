@@ -1,7 +1,7 @@
 version: '3.8'
 services:
   kobodl:
-    image: ghcr.io/subdavis/kobodl:latest
+    image: ghcr.io/brandonadavis/kobodl:latest
     build:
       context: .
       dockerfile: Dockerfile
